@@ -864,6 +864,11 @@ bool MP4MediaParser::ParseMoov(BoxReader* reader) {
             vp_config.WriteMP4(&codec_configuration_data);
           }
           codec_string = vp_config.GetCodecString(video_codec);
+          // The vpcC carries the colour description, as colr does for AV1 and
+          // the SPS does for H.264/H.265.
+          color_primaries = vp_config.color_primaries();
+          transfer_characteristics = vp_config.transfer_characteristics();
+          matrix_coefficients = vp_config.matrix_coefficients();
           break;
         }
         default:

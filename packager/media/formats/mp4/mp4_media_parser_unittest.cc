@@ -190,6 +190,21 @@ TEST_F(MP4MediaParserTest,
                 ->pixel_height());
 }
 
+// Verify that the colour description in a vpcC box reaches the stream info,
+// as the SPS's does for H.264 and H.265.
+TEST_F(MP4MediaParserTest, ColorInfoFromVpccBox) {
+  // The vpcC of this file signals unspecified (2) primaries, transfer and
+  // matrix.
+  ASSERT_TRUE(ParseMP4File("bear-640x360-vp9.mp4", 512));
+
+  const int kVideoTrackId = 1;
+  const VideoStreamInfo* video_stream_info =
+      reinterpret_cast<VideoStreamInfo*>(stream_map_[kVideoTrackId].get());
+  EXPECT_EQ(2u, video_stream_info->color_primaries());
+  EXPECT_EQ(2u, video_stream_info->transfer_characteristics());
+  EXPECT_EQ(2u, video_stream_info->matrix_coefficients());
+}
+
 TEST_F(MP4MediaParserTest, BytewiseAppend) {
   // Ensure no incremental errors occur when parsing
   ASSERT_TRUE(ParseMP4File("bear-640x360-av_frag.mp4", 1));
